@@ -745,3 +745,39 @@ for i in range(1 << N):
     for j in range(N):
         r = mask[j] & i
         pass
+
+#---------------------------------
+# 転倒数カウント
+# 座標圧縮 + Fenwick Tree (BIT)
+# O(N log N)
+#---------------------------------
+
+def inversion_count(A):
+    N = len(A)
+    # 座標圧縮（1-indexed）
+    vals = sorted(set(A))
+    comp = {v: i + 1 for i, v in enumerate(vals)}
+    # Fenwick Tree
+    bit = [0] * (len(vals) + 1)
+    def add(i, x):
+        while i < len(bit):
+            bit[i] += x
+            i += i & -i
+    def sum_(i):
+        res = 0
+        while i > 0:
+            res += bit[i]
+            i -= i & -i
+        return res
+    ans = 0
+    # 左から順に処理
+    for i, a in enumerate(A):
+        x = comp[a]
+        # これまでに出現した a より小さい要素の個数
+        ans += i - sum_(x)
+        # a を追加
+        add(x, 1)
+    return ans
+# 使用例
+A = [3, 1, 4, 1, 5]
+print(inversion_count(A))
